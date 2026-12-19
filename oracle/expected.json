@@ -1,0 +1,3097 @@
+[
+  {
+    "name": "plain text",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "Hello!",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "Hello!",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "text blocks are joined",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "text": "one",
+              "type": "text"
+            },
+            {
+              "text": "two",
+              "type": "text"
+            }
+          ],
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "one\ntwo",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "a tool call, then an answer",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "echo it",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "text": "calling",
+              "type": "text"
+            },
+            {
+              "id": "t1",
+              "input": {
+                "text": "abc"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Echo: abc",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "It said abc.",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "It said abc.",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "text": "abc"
+          },
+          "name": "echo"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "several calls in one response keep their order",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "a"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            },
+            {
+              "id": "t2",
+              "input": {},
+              "name": "nope",
+              "type": "tool_use"
+            },
+            {
+              "id": "t3",
+              "input": {},
+              "name": "fail",
+              "type": "tool_use"
+            },
+            {
+              "id": "t4",
+              "input": {
+                "text": "b"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Echo: a",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            },
+            {
+              "content": "Unknown tool: nope",
+              "is_error": true,
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            },
+            {
+              "content": "nope",
+              "is_error": true,
+              "tool_use_id": "t3",
+              "type": "tool_result"
+            },
+            {
+              "content": "Echo: b",
+              "tool_use_id": "t4",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "done",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "done",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "text": "a"
+          },
+          "name": "echo"
+        },
+        {
+          "error": "Unknown tool: nope",
+          "id": "t2",
+          "input": {},
+          "name": "nope"
+        },
+        {
+          "error": "nope",
+          "id": "t3",
+          "input": {},
+          "name": "fail"
+        },
+        {
+          "error": null,
+          "id": "t4",
+          "input": {
+            "text": "b"
+          },
+          "name": "echo"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "an unknown tool",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "a": 1
+              },
+              "name": "missing",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Unknown tool: missing",
+              "is_error": true,
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [
+        {
+          "error": "Unknown tool: missing",
+          "id": "t1",
+          "input": {
+            "a": 1
+          },
+          "name": "missing"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a missing required parameter",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "other": 1
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Missing required parameter(s) for echo: text. Call the tool again with every required parameter.",
+              "is_error": true,
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [
+        {
+          "error": "Missing required parameter(s) for echo: text. Call the tool again with every required parameter.",
+          "id": "t1",
+          "input": {
+            "other": 1
+          },
+          "name": "echo"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a call with no input",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Missing required parameter(s) for echo: text. Call the tool again with every required parameter.",
+              "is_error": true,
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [
+        {
+          "error": "Missing required parameter(s) for echo: text. Call the tool again with every required parameter.",
+          "id": "t1",
+          "input": {},
+          "name": "echo"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "input that is not an object",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": "text",
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Input for echo must be a JSON object, got: \"text\"",
+              "is_error": true,
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [
+        {
+          "error": "Input for echo must be a JSON object, got: \"text\"",
+          "id": "t1",
+          "input": "text",
+          "name": "echo"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a long result is cut",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {},
+              "name": "big",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "0123456789012345\n\n[truncated 100 -> 20 chars]\n\n6789",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {},
+          "name": "big"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "max turns",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "loop",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "1"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Echo: 1",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t2",
+              "input": {
+                "text": "2"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Echo: 2",
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "status": "max_turns",
+      "stop_reason": "tool_use",
+      "text": "",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "text": "1"
+          },
+          "name": "echo"
+        },
+        {
+          "error": null,
+          "id": "t2",
+          "input": {
+            "text": "2"
+          },
+          "name": "echo"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a provider error",
+    "ran": {
+      "chunks": [],
+      "error": "boom",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "a provider error after a turn",
+    "ran": {
+      "chunks": [],
+      "error": "boom",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "1"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Echo: 1",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": "tool_use",
+      "text": "",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "text": "1"
+          },
+          "name": "echo"
+        }
+      ],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "the script runs out",
+    "ran": {
+      "chunks": [],
+      "error": ":no_more_responses",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "1"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Echo: 1",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": "tool_use",
+      "text": "",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "text": "1"
+          },
+          "name": "echo"
+        }
+      ],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "max_tokens with text completes",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "cut off he",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "max_tokens",
+      "text": "cut off he",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "max_tokens inside a tool call fails",
+    "ran": {
+      "chunks": [],
+      "error": "Output hit the max_tokens limit while writing a tool call; raise :max_tokens",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "par"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Not executed: Output hit the max_tokens limit while writing a tool call; raise :max_tokens",
+              "is_error": true,
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": "max_tokens",
+      "text": "",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "pause_turn goes on",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "thinking",
+          "role": "assistant"
+        },
+        {
+          "content": "done",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "done",
+      "tool_calls": [],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a refusal",
+    "ran": {
+      "chunks": [],
+      "error": "The model refused to continue (stop_reason: refusal)",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": "refusal",
+      "text": null,
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "an unsupported stop reason",
+    "ran": {
+      "chunks": [],
+      "error": "Provider returned an unsupported stop_reason: :weird",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "?",
+          "role": "assistant"
+        }
+      ],
+      "status": "error",
+      "stop_reason": "weird",
+      "text": "?",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "tool_use with no calls completes",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "server tools only",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "tool_use",
+      "text": "server tools only",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "until_tool reminds, then completes",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "decide",
+          "role": "user"
+        },
+        {
+          "content": "I think it passes.",
+          "role": "assistant"
+        },
+        {
+          "content": "Continue. You must call the done tool before finishing.",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "verdict": "pass"
+              },
+              "name": "done",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "verdict: pass",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "Recorded.",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "Recorded.",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "verdict": "pass"
+          },
+          "name": "done"
+        }
+      ],
+      "turns": 3,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 30,
+        "output_tokens": 15
+      }
+    }
+  },
+  {
+    "name": "until_tool does not count a failed call",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "decide",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {},
+              "name": "done",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Missing required parameter(s) for done: verdict. Call the tool again with every required parameter.",
+              "is_error": true,
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "Done?",
+          "role": "assistant"
+        },
+        {
+          "content": "Continue. You must call the done tool before finishing.",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t2",
+              "input": {
+                "verdict": "fail"
+              },
+              "name": "done",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "verdict: fail",
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "Recorded.",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "Recorded.",
+      "tool_calls": [
+        {
+          "error": "Missing required parameter(s) for done: verdict. Call the tool again with every required parameter.",
+          "id": "t1",
+          "input": {},
+          "name": "done"
+        },
+        {
+          "error": null,
+          "id": "t2",
+          "input": {
+            "verdict": "fail"
+          },
+          "name": "done"
+        }
+      ],
+      "turns": 4,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 40,
+        "output_tokens": 20
+      }
+    }
+  },
+  {
+    "name": "stop_after_tool ends the run with the tool's output",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "decide",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "x"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            },
+            {
+              "id": "t2",
+              "input": {
+                "verdict": "pass"
+              },
+              "name": "done",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Echo: x",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            },
+            {
+              "content": "verdict: pass",
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "tool_use",
+      "text": "verdict: pass",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "text": "x"
+          },
+          "name": "echo"
+        },
+        {
+          "error": null,
+          "id": "t2",
+          "input": {
+            "verdict": "pass"
+          },
+          "name": "done"
+        }
+      ],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "stop_after_tool ignores a failed call",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "decide",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {},
+              "name": "done",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Missing required parameter(s) for done: verdict. Call the tool again with every required parameter.",
+              "is_error": true,
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "gave up",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "gave up",
+      "tool_calls": [
+        {
+          "error": "Missing required parameter(s) for done: verdict. Call the tool again with every required parameter.",
+          "id": "t1",
+          "input": {},
+          "name": "done"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "read a file",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {
+        "a.txt": "one\ntwo\nthree\n",
+        "bin.dat": "ab\u0000cd",
+        "crlf.txt": "a\r\nb",
+        "empty.txt": ""
+      },
+      "messages": [
+        {
+          "content": "read",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "file_path": "a.txt"
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t2",
+              "input": {
+                "file_path": "a.txt",
+                "limit": 1,
+                "offset": 2
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t3",
+              "input": {
+                "file_path": "a.txt",
+                "offset": 9
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t4",
+              "input": {
+                "file_path": "a.txt",
+                "offset": 0
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t5",
+              "input": {
+                "file_path": "a.txt",
+                "limit": "ten"
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t6",
+              "input": {
+                "file_path": "missing.txt"
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t7",
+              "input": {
+                "file_path": "empty.txt"
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t8",
+              "input": {
+                "file_path": "crlf.txt"
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t9",
+              "input": {
+                "file_path": "bin.dat"
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t10",
+              "input": {
+                "file_path": "./sub/../a.txt",
+                "offset": 3
+              },
+              "name": "read",
+              "type": "tool_use"
+            },
+            {
+              "id": "t11",
+              "input": {
+                "file_path": "."
+              },
+              "name": "read",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "     1\tone\n     2\ttwo\n     3\tthree\n",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            },
+            {
+              "content": "     2\ttwo\n\n[Showing lines 2-2 of 3. Use offset=3 to continue.]",
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            },
+            {
+              "content": "Offset 9 is beyond the end of the file (3 lines). Use an offset between 1 and 3.",
+              "is_error": true,
+              "tool_use_id": "t3",
+              "type": "tool_result"
+            },
+            {
+              "content": "offset must be an integer >= 1 (lines are numbered from 1), got: 0",
+              "is_error": true,
+              "tool_use_id": "t4",
+              "type": "tool_result"
+            },
+            {
+              "content": "limit must be an integer >= 1 (lines are numbered from 1), got: \"ten\"",
+              "is_error": true,
+              "tool_use_id": "t5",
+              "type": "tool_result"
+            },
+            {
+              "content": "File does not exist or is not a readable file: $WD/missing.txt",
+              "is_error": true,
+              "tool_use_id": "t6",
+              "type": "tool_result"
+            },
+            {
+              "content": "",
+              "tool_use_id": "t7",
+              "type": "tool_result"
+            },
+            {
+              "content": "     1\ta\n     2\tb\n",
+              "tool_use_id": "t8",
+              "type": "tool_result"
+            },
+            {
+              "content": "$WD/bin.dat is a binary file; read only returns text files.",
+              "is_error": true,
+              "tool_use_id": "t9",
+              "type": "tool_result"
+            },
+            {
+              "content": "     3\tthree\n",
+              "tool_use_id": "t10",
+              "type": "tool_result"
+            },
+            {
+              "content": "File does not exist or is not a readable file: $WD",
+              "is_error": true,
+              "tool_use_id": "t11",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "read",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "read",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "file_path": "a.txt"
+          },
+          "name": "read"
+        },
+        {
+          "error": null,
+          "id": "t2",
+          "input": {
+            "file_path": "a.txt",
+            "limit": 1,
+            "offset": 2
+          },
+          "name": "read"
+        },
+        {
+          "error": "Offset 9 is beyond the end of the file (3 lines). Use an offset between 1 and 3.",
+          "id": "t3",
+          "input": {
+            "file_path": "a.txt",
+            "offset": 9
+          },
+          "name": "read"
+        },
+        {
+          "error": "offset must be an integer >= 1 (lines are numbered from 1), got: 0",
+          "id": "t4",
+          "input": {
+            "file_path": "a.txt",
+            "offset": 0
+          },
+          "name": "read"
+        },
+        {
+          "error": "limit must be an integer >= 1 (lines are numbered from 1), got: \"ten\"",
+          "id": "t5",
+          "input": {
+            "file_path": "a.txt",
+            "limit": "ten"
+          },
+          "name": "read"
+        },
+        {
+          "error": "File does not exist or is not a readable file: $WD/missing.txt",
+          "id": "t6",
+          "input": {
+            "file_path": "missing.txt"
+          },
+          "name": "read"
+        },
+        {
+          "error": null,
+          "id": "t7",
+          "input": {
+            "file_path": "empty.txt"
+          },
+          "name": "read"
+        },
+        {
+          "error": null,
+          "id": "t8",
+          "input": {
+            "file_path": "crlf.txt"
+          },
+          "name": "read"
+        },
+        {
+          "error": "$WD/bin.dat is a binary file; read only returns text files.",
+          "id": "t9",
+          "input": {
+            "file_path": "bin.dat"
+          },
+          "name": "read"
+        },
+        {
+          "error": null,
+          "id": "t10",
+          "input": {
+            "file_path": "./sub/../a.txt",
+            "offset": 3
+          },
+          "name": "read"
+        },
+        {
+          "error": "File does not exist or is not a readable file: $WD",
+          "id": "t11",
+          "input": {
+            "file_path": "."
+          },
+          "name": "read"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "write files",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {
+        "deep/er/new.txt": "hello\n",
+        "old.txt": "after"
+      },
+      "messages": [
+        {
+          "content": "write",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "content": "hello\n",
+                "file_path": "deep/er/new.txt"
+              },
+              "name": "write",
+              "type": "tool_use"
+            },
+            {
+              "id": "t2",
+              "input": {
+                "content": "after",
+                "file_path": "old.txt"
+              },
+              "name": "write",
+              "type": "tool_use"
+            },
+            {
+              "id": "t3",
+              "input": {
+                "content": "x",
+                "file_path": "old.txt/under"
+              },
+              "name": "write",
+              "type": "tool_use"
+            },
+            {
+              "id": "t4",
+              "input": {
+                "file_path": "deep/er/new.txt"
+              },
+              "name": "read",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Successfully wrote to $WD/deep/er/new.txt",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            },
+            {
+              "content": "Successfully wrote to $WD/old.txt",
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            },
+            {
+              "content": "Cannot create directory: :enotdir",
+              "is_error": true,
+              "tool_use_id": "t3",
+              "type": "tool_result"
+            },
+            {
+              "content": "     1\thello\n",
+              "tool_use_id": "t4",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "written",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "written",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "content": "hello\n",
+            "file_path": "deep/er/new.txt"
+          },
+          "name": "write"
+        },
+        {
+          "error": null,
+          "id": "t2",
+          "input": {
+            "content": "after",
+            "file_path": "old.txt"
+          },
+          "name": "write"
+        },
+        {
+          "error": "Cannot create directory: :enotdir",
+          "id": "t3",
+          "input": {
+            "content": "x",
+            "file_path": "old.txt/under"
+          },
+          "name": "write"
+        },
+        {
+          "error": null,
+          "id": "t4",
+          "input": {
+            "file_path": "deep/er/new.txt"
+          },
+          "name": "read"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "edit files",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {
+        "a.txt": "v2 and v2\nkept\n",
+        "bom.txt": "﻿top\nbody\n",
+        "crlf.txt": "1\r\n2\r\n3\r\n"
+      },
+      "messages": [
+        {
+          "content": "edit",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "file_path": "a.txt",
+                "new_string": "v2",
+                "old_string": "v1"
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t2",
+              "input": {
+                "file_path": "a.txt",
+                "new_string": "v2",
+                "old_string": "v1",
+                "replace_all": true
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t3",
+              "input": {
+                "file_path": "a.txt",
+                "new_string": "kept",
+                "old_string": "keep"
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t4",
+              "input": {
+                "file_path": "a.txt",
+                "new_string": "x",
+                "old_string": "absent"
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t5",
+              "input": {
+                "file_path": "a.txt",
+                "new_string": "x",
+                "old_string": ""
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t6",
+              "input": {
+                "file_path": "a.txt",
+                "new_string": "same",
+                "old_string": "same"
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t7",
+              "input": {
+                "file_path": "a.txt",
+                "new_string": "x",
+                "old_string": 1
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t8",
+              "input": {
+                "file_path": "missing.txt",
+                "new_string": "b",
+                "old_string": "a"
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t9",
+              "input": {
+                "file_path": "crlf.txt",
+                "new_string": "1\n2\n3",
+                "old_string": "one\ntwo"
+              },
+              "name": "edit",
+              "type": "tool_use"
+            },
+            {
+              "id": "t10",
+              "input": {
+                "file_path": "bom.txt",
+                "new_string": "top",
+                "old_string": "head"
+              },
+              "name": "edit",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "old_string appears 2 times (ambiguous). Use replace_all: true to replace all occurrences.",
+              "is_error": true,
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            },
+            {
+              "content": "Successfully edited $WD/a.txt",
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            },
+            {
+              "content": "Successfully edited $WD/a.txt",
+              "tool_use_id": "t3",
+              "type": "tool_result"
+            },
+            {
+              "content": "No match found for the provided old_string in the file.",
+              "is_error": true,
+              "tool_use_id": "t4",
+              "type": "tool_result"
+            },
+            {
+              "content": "old_string must not be empty. Use the write tool to create or overwrite a file.",
+              "is_error": true,
+              "tool_use_id": "t5",
+              "type": "tool_result"
+            },
+            {
+              "content": "old_string and new_string are identical; the edit would change nothing.",
+              "is_error": true,
+              "tool_use_id": "t6",
+              "type": "tool_result"
+            },
+            {
+              "content": "old_string and new_string must be strings.",
+              "is_error": true,
+              "tool_use_id": "t7",
+              "type": "tool_result"
+            },
+            {
+              "content": "Cannot read $WD/missing.txt: enoent",
+              "is_error": true,
+              "tool_use_id": "t8",
+              "type": "tool_result"
+            },
+            {
+              "content": "Successfully edited $WD/crlf.txt",
+              "tool_use_id": "t9",
+              "type": "tool_result"
+            },
+            {
+              "content": "Successfully edited $WD/bom.txt",
+              "tool_use_id": "t10",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "edited",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "edited",
+      "tool_calls": [
+        {
+          "error": "old_string appears 2 times (ambiguous). Use replace_all: true to replace all occurrences.",
+          "id": "t1",
+          "input": {
+            "file_path": "a.txt",
+            "new_string": "v2",
+            "old_string": "v1"
+          },
+          "name": "edit"
+        },
+        {
+          "error": null,
+          "id": "t2",
+          "input": {
+            "file_path": "a.txt",
+            "new_string": "v2",
+            "old_string": "v1",
+            "replace_all": true
+          },
+          "name": "edit"
+        },
+        {
+          "error": null,
+          "id": "t3",
+          "input": {
+            "file_path": "a.txt",
+            "new_string": "kept",
+            "old_string": "keep"
+          },
+          "name": "edit"
+        },
+        {
+          "error": "No match found for the provided old_string in the file.",
+          "id": "t4",
+          "input": {
+            "file_path": "a.txt",
+            "new_string": "x",
+            "old_string": "absent"
+          },
+          "name": "edit"
+        },
+        {
+          "error": "old_string must not be empty. Use the write tool to create or overwrite a file.",
+          "id": "t5",
+          "input": {
+            "file_path": "a.txt",
+            "new_string": "x",
+            "old_string": ""
+          },
+          "name": "edit"
+        },
+        {
+          "error": "old_string and new_string are identical; the edit would change nothing.",
+          "id": "t6",
+          "input": {
+            "file_path": "a.txt",
+            "new_string": "same",
+            "old_string": "same"
+          },
+          "name": "edit"
+        },
+        {
+          "error": "old_string and new_string must be strings.",
+          "id": "t7",
+          "input": {
+            "file_path": "a.txt",
+            "new_string": "x",
+            "old_string": 1
+          },
+          "name": "edit"
+        },
+        {
+          "error": "Cannot read $WD/missing.txt: enoent",
+          "id": "t8",
+          "input": {
+            "file_path": "missing.txt",
+            "new_string": "b",
+            "old_string": "a"
+          },
+          "name": "edit"
+        },
+        {
+          "error": null,
+          "id": "t9",
+          "input": {
+            "file_path": "crlf.txt",
+            "new_string": "1\n2\n3",
+            "old_string": "one\ntwo"
+          },
+          "name": "edit"
+        },
+        {
+          "error": null,
+          "id": "t10",
+          "input": {
+            "file_path": "bom.txt",
+            "new_string": "top",
+            "old_string": "head"
+          },
+          "name": "edit"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "bash",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {
+        "here.txt": "x"
+      },
+      "messages": [
+        {
+          "content": "run",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "command": "echo out; echo err 1>&2; ls"
+              },
+              "name": "bash",
+              "type": "tool_use"
+            },
+            {
+              "id": "t2",
+              "input": {
+                "command": "pwd; exit 3"
+              },
+              "name": "bash",
+              "type": "tool_use"
+            },
+            {
+              "id": "t3",
+              "input": {
+                "command": "echo \"[$GREETING][$ORACLE_API_KEY]\""
+              },
+              "name": "bash",
+              "type": "tool_use"
+            },
+            {
+              "id": "t4",
+              "input": {
+                "command": "cd .."
+              },
+              "name": "bash",
+              "type": "tool_use"
+            },
+            {
+              "id": "t5",
+              "input": {
+                "command": "printf '0123456789\\n%.0s' {1..5000}"
+              },
+              "name": "bash",
+              "type": "tool_use"
+            },
+            {
+              "id": "t6",
+              "input": {
+                "command": "echo started; sleep 5",
+                "timeout": 300
+              },
+              "name": "bash",
+              "type": "tool_use"
+            },
+            {
+              "id": "t7",
+              "input": {
+                "command": "sleep 5",
+                "timeout": 300
+              },
+              "name": "bash",
+              "type": "tool_use"
+            },
+            {
+              "id": "t8",
+              "input": {
+                "command": "kill -9 $$"
+              },
+              "name": "bash",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "out\nerr\nhere.txt\n\nexit code: 0",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            },
+            {
+              "content": "/private$WD\n\nexit code: 3",
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            },
+            {
+              "content": "[hi][]\n\nexit code: 0",
+              "tool_use_id": "t3",
+              "type": "tool_result"
+            },
+            {
+              "content": "/opt/homebrew/bin/bash: line 1: cd: restricted\n\nexit code: 1",
+              "tool_use_id": "t4",
+              "type": "tool_result"
+            },
+            {
+              "content": "0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n012\n\n[... 27000 bytes of output truncated ...]\n\n9\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n0123456789\n\nexit code: 0",
+              "tool_use_id": "t5",
+              "type": "tool_result"
+            },
+            {
+              "content": "started\n\n\nCommand timed out after 300ms. The process may have started a server, entered an infinite loop, or is waiting for input. Try a non-blocking approach.",
+              "is_error": true,
+              "tool_use_id": "t6",
+              "type": "tool_result"
+            },
+            {
+              "content": "Command timed out after 300ms. The process may have started a server, entered an infinite loop, or is waiting for input. Try a non-blocking approach.",
+              "is_error": true,
+              "tool_use_id": "t7",
+              "type": "tool_result"
+            },
+            {
+              "content": "\nexit code: 137",
+              "tool_use_id": "t8",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "ran",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ran",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "command": "echo out; echo err 1>&2; ls"
+          },
+          "name": "bash"
+        },
+        {
+          "error": null,
+          "id": "t2",
+          "input": {
+            "command": "pwd; exit 3"
+          },
+          "name": "bash"
+        },
+        {
+          "error": null,
+          "id": "t3",
+          "input": {
+            "command": "echo \"[$GREETING][$ORACLE_API_KEY]\""
+          },
+          "name": "bash"
+        },
+        {
+          "error": null,
+          "id": "t4",
+          "input": {
+            "command": "cd .."
+          },
+          "name": "bash"
+        },
+        {
+          "error": null,
+          "id": "t5",
+          "input": {
+            "command": "printf '0123456789\\n%.0s' {1..5000}"
+          },
+          "name": "bash"
+        },
+        {
+          "error": "started\n\n\nCommand timed out after 300ms. The process may have started a server, entered an infinite loop, or is waiting for input. Try a non-blocking approach.",
+          "id": "t6",
+          "input": {
+            "command": "echo started; sleep 5",
+            "timeout": 300
+          },
+          "name": "bash"
+        },
+        {
+          "error": "Command timed out after 300ms. The process may have started a server, entered an infinite loop, or is waiting for input. Try a non-blocking approach.",
+          "id": "t7",
+          "input": {
+            "command": "sleep 5",
+            "timeout": 300
+          },
+          "name": "bash"
+        },
+        {
+          "error": null,
+          "id": "t8",
+          "input": {
+            "command": "kill -9 $$"
+          },
+          "name": "bash"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a rate limit is asked again",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "an error that may not pass is not asked again",
+    "ran": {
+      "chunks": [],
+      "error": "HTTP 400: bad request",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "retries run out",
+    "ran": {
+      "chunks": [],
+      "error": "HTTP 429: slow down",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "no retries when max_retries is 0",
+    "ran": {
+      "chunks": [],
+      "error": "HTTP 503: down",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "a network failure is asked again",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "an overloaded error is asked again",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "an auth error is not asked again",
+    "ran": {
+      "chunks": [],
+      "error": "authentication_error: invalid x-api-key",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "an error with a status says it",
+    "ran": {
+      "chunks": [],
+      "error": "HTTP 400: messages: at least one message is required",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "a retry that would wait past the deadline is not made",
+    "ran": {
+      "chunks": [],
+      "error": "slow",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "a malformed reply is asked again",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "a fallback answers when the provider fails",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "from the fallback",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "from the fallback",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "the last fallback's error is the run's",
+    "ran": {
+      "chunks": [],
+      "error": "HTTP 400: also down",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "cache tokens are counted",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 7,
+        "cache_read_input_tokens": 100,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "a refusal says why",
+    "ran": {
+      "chunks": [],
+      "error": "The model refused to continue (stop_reason: refusal): %{\"category\" => \"cyber\", \"explanation\" => nil, \"type\" => \"refusal\"}",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": "refusal",
+      "text": null,
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "the text streams a character at a time",
+    "ran": {
+      "chunks": [
+        "H",
+        "i",
+        "!"
+      ],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": "Hi!",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "Hi!",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "a tool call does not stream, the answer after it does",
+    "ran": {
+      "chunks": [
+        "d",
+        "o",
+        "n",
+        "e"
+      ],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "x"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "Echo: x",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "done",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "done",
+      "tool_calls": [
+        {
+          "error": null,
+          "id": "t1",
+          "input": {
+            "text": "x"
+          },
+          "name": "echo"
+        }
+      ],
+      "turns": 2,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a long conversation is summarized",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "start the task",
+          "role": "user"
+        },
+        {
+          "content": "Previous analysis summary (from earlier in this session):\nThe summary.",
+          "role": "user"
+        },
+        {
+          "content": "now finish",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a summary that fails falls back to truncation",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "start the task",
+          "role": "user"
+        },
+        {
+          "content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...",
+          "role": "assistant"
+        },
+        {
+          "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "role": "user"
+        },
+        {
+          "content": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "role": "assistant"
+        },
+        {
+          "content": "now finish",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "old tool results are cleared before summarizing",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "x"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "[tool result cleared: 1600 bytes]",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t2",
+              "input": {
+                "text": "y"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ",
+              "tool_use_id": "t2",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        },
+        {
+          "content": "next",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "name": "cleared tool results are not cleared again, and a summary follows",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": "Previous analysis summary (from earlier in this session):\nSummed up.",
+          "role": "user"
+        },
+        {
+          "content": "next",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a prompt too long is compacted and asked again",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "start the task",
+          "role": "user"
+        },
+        {
+          "content": "Previous analysis summary (from earlier in this session):\nThe summary.",
+          "role": "user"
+        },
+        {
+          "content": "now finish",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a prompt too long that compaction cannot shrink fails",
+    "ran": {
+      "chunks": [],
+      "error": "prompt is too long: 250000 tokens > 200000 maximum",
+      "files": {},
+      "messages": [
+        {
+          "content": "hi",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": null,
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "with compaction off a prompt too long fails",
+    "ran": {
+      "chunks": [],
+      "error": "prompt is too long: 250000 tokens > 200000 maximum",
+      "files": {},
+      "messages": [
+        {
+          "content": "start the task",
+          "role": "user"
+        },
+        {
+          "content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "role": "assistant"
+        },
+        {
+          "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "role": "user"
+        },
+        {
+          "content": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "role": "assistant"
+        },
+        {
+          "content": "now finish",
+          "role": "user"
+        }
+      ],
+      "status": "error",
+      "stop_reason": null,
+      "text": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "tool_calls": [],
+      "turns": 0,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "name": "compaction removes thinking it keeps",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "start",
+          "role": "user"
+        },
+        {
+          "content": "Previous analysis summary (from earlier in this session):\nThe summary.",
+          "role": "user"
+        },
+        {
+          "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "text": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "type": "text"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": "now finish",
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 20,
+        "output_tokens": 10
+      }
+    }
+  },
+  {
+    "name": "a result too big for the window is shortened",
+    "ran": {
+      "chunks": [],
+      "error": null,
+      "files": {},
+      "messages": [
+        {
+          "content": "go",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "id": "t1",
+              "input": {
+                "text": "x"
+              },
+              "name": "echo",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n\n[tool result truncated: kept 7008 of 12000 bytes]",
+              "tool_use_id": "t1",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": "ok",
+          "role": "assistant"
+        }
+      ],
+      "status": "completed",
+      "stop_reason": "end_turn",
+      "text": "ok",
+      "tool_calls": [],
+      "turns": 1,
+      "usage": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 10,
+        "output_tokens": 5
+      }
+    }
+  }
+]

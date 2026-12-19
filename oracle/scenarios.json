@@ -1,0 +1,1635 @@
+[
+  {
+    "name": "plain text",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "Hello!"
+      }
+    ]
+  },
+  {
+    "name": "text blocks are joined",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "one"
+          },
+          {
+            "type": "text",
+            "text": "two"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a tool call, then an answer",
+    "prompt": "echo it",
+    "tools": [
+      "echo"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "text",
+            "text": "calling"
+          },
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "abc"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "It said abc."
+      }
+    ]
+  },
+  {
+    "name": "several calls in one response keep their order",
+    "prompt": "go",
+    "tools": [
+      "echo",
+      "fail"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "a"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "nope",
+            "input": {}
+          },
+          {
+            "type": "tool_use",
+            "id": "t3",
+            "name": "fail",
+            "input": {}
+          },
+          {
+            "type": "tool_use",
+            "id": "t4",
+            "name": "echo",
+            "input": {
+              "text": "b"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "done"
+      }
+    ]
+  },
+  {
+    "name": "an unknown tool",
+    "prompt": "go",
+    "tools": [
+      "echo"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "missing",
+            "input": {
+              "a": 1
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ]
+  },
+  {
+    "name": "a missing required parameter",
+    "prompt": "go",
+    "tools": [
+      "echo"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "other": 1
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ]
+  },
+  {
+    "name": "a call with no input",
+    "prompt": "go",
+    "tools": [
+      "echo"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo"
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ]
+  },
+  {
+    "name": "input that is not an object",
+    "prompt": "go",
+    "tools": [
+      "echo"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": "text"
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ]
+  },
+  {
+    "name": "a long result is cut",
+    "prompt": "go",
+    "tools": [
+      "big"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "big",
+            "input": {}
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ]
+  },
+  {
+    "name": "max turns",
+    "prompt": "loop",
+    "tools": [
+      "echo"
+    ],
+    "options": {
+      "max_turns": 2
+    },
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "1"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "echo",
+            "input": {
+              "text": "2"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "never"
+      }
+    ]
+  },
+  {
+    "name": "a provider error",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "boom"
+      }
+    ]
+  },
+  {
+    "name": "a provider error after a turn",
+    "prompt": "hi",
+    "tools": [
+      "echo"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "1"
+            }
+          }
+        ]
+      },
+      {
+        "error": "boom"
+      }
+    ]
+  },
+  {
+    "name": "the script runs out",
+    "prompt": "hi",
+    "tools": [
+      "echo"
+    ],
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "max_tokens with text completes",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "max_tokens",
+        "content": "cut off he"
+      }
+    ]
+  },
+  {
+    "name": "max_tokens inside a tool call fails",
+    "prompt": "hi",
+    "tools": [
+      "echo"
+    ],
+    "responses": [
+      {
+        "stop": "max_tokens",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "par"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "pause_turn goes on",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "pause_turn",
+        "content": "thinking"
+      },
+      {
+        "stop": "end_turn",
+        "content": "done"
+      }
+    ]
+  },
+  {
+    "name": "a refusal",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "refusal",
+        "content": "I will not"
+      }
+    ]
+  },
+  {
+    "name": "an unsupported stop reason",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "weird",
+        "content": "?"
+      }
+    ]
+  },
+  {
+    "name": "tool_use with no calls completes",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": "server tools only"
+      }
+    ]
+  },
+  {
+    "name": "until_tool reminds, then completes",
+    "prompt": "decide",
+    "tools": [
+      "done"
+    ],
+    "options": {
+      "until_tool": "done"
+    },
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "I think it passes."
+      },
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "done",
+            "input": {
+              "verdict": "pass"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "Recorded."
+      }
+    ]
+  },
+  {
+    "name": "until_tool does not count a failed call",
+    "prompt": "decide",
+    "tools": [
+      "done"
+    ],
+    "options": {
+      "until_tool": "done",
+      "max_turns": 4
+    },
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "done",
+            "input": {}
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "Done?"
+      },
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "done",
+            "input": {
+              "verdict": "fail"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "Recorded."
+      }
+    ]
+  },
+  {
+    "name": "stop_after_tool ends the run with the tool's output",
+    "prompt": "decide",
+    "tools": [
+      "done",
+      "echo"
+    ],
+    "options": {
+      "stop_after_tool": "done"
+    },
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "x"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "done",
+            "input": {
+              "verdict": "pass"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "never"
+      }
+    ]
+  },
+  {
+    "name": "stop_after_tool ignores a failed call",
+    "prompt": "decide",
+    "tools": [
+      "done"
+    ],
+    "options": {
+      "stop_after_tool": "done"
+    },
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "done",
+            "input": {}
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "gave up"
+      }
+    ]
+  },
+  {
+    "name": "read a file",
+    "prompt": "read",
+    "tools": [
+      "read"
+    ],
+    "files": {
+      "a.txt": "one\ntwo\nthree\n",
+      "empty.txt": "",
+      "crlf.txt": "a\r\nb",
+      "bin.dat": "ab\u0000cd"
+    },
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "read",
+            "input": {
+              "file_path": "a.txt"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "read",
+            "input": {
+              "file_path": "a.txt",
+              "offset": 2,
+              "limit": 1
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t3",
+            "name": "read",
+            "input": {
+              "file_path": "a.txt",
+              "offset": 9
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t4",
+            "name": "read",
+            "input": {
+              "file_path": "a.txt",
+              "offset": 0
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t5",
+            "name": "read",
+            "input": {
+              "file_path": "a.txt",
+              "limit": "ten"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t6",
+            "name": "read",
+            "input": {
+              "file_path": "missing.txt"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t7",
+            "name": "read",
+            "input": {
+              "file_path": "empty.txt"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t8",
+            "name": "read",
+            "input": {
+              "file_path": "crlf.txt"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t9",
+            "name": "read",
+            "input": {
+              "file_path": "bin.dat"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t10",
+            "name": "read",
+            "input": {
+              "file_path": "./sub/../a.txt",
+              "offset": 3
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t11",
+            "name": "read",
+            "input": {
+              "file_path": "."
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "read"
+      }
+    ]
+  },
+  {
+    "name": "write files",
+    "prompt": "write",
+    "tools": [
+      "write",
+      "read"
+    ],
+    "files": {
+      "old.txt": "before"
+    },
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "write",
+            "input": {
+              "file_path": "deep/er/new.txt",
+              "content": "hello\n"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "write",
+            "input": {
+              "file_path": "old.txt",
+              "content": "after"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t3",
+            "name": "write",
+            "input": {
+              "file_path": "old.txt/under",
+              "content": "x"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t4",
+            "name": "read",
+            "input": {
+              "file_path": "deep/er/new.txt"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "written"
+      }
+    ]
+  },
+  {
+    "name": "edit files",
+    "prompt": "edit",
+    "tools": [
+      "edit"
+    ],
+    "files": {
+      "a.txt": "v1 and v1\nkeep\n",
+      "crlf.txt": "one\r\ntwo\r\n",
+      "bom.txt": "﻿head\nbody\n"
+    },
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "edit",
+            "input": {
+              "file_path": "a.txt",
+              "old_string": "v1",
+              "new_string": "v2"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "edit",
+            "input": {
+              "file_path": "a.txt",
+              "old_string": "v1",
+              "new_string": "v2",
+              "replace_all": true
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t3",
+            "name": "edit",
+            "input": {
+              "file_path": "a.txt",
+              "old_string": "keep",
+              "new_string": "kept"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t4",
+            "name": "edit",
+            "input": {
+              "file_path": "a.txt",
+              "old_string": "absent",
+              "new_string": "x"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t5",
+            "name": "edit",
+            "input": {
+              "file_path": "a.txt",
+              "old_string": "",
+              "new_string": "x"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t6",
+            "name": "edit",
+            "input": {
+              "file_path": "a.txt",
+              "old_string": "same",
+              "new_string": "same"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t7",
+            "name": "edit",
+            "input": {
+              "file_path": "a.txt",
+              "old_string": 1,
+              "new_string": "x"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t8",
+            "name": "edit",
+            "input": {
+              "file_path": "missing.txt",
+              "old_string": "a",
+              "new_string": "b"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t9",
+            "name": "edit",
+            "input": {
+              "file_path": "crlf.txt",
+              "old_string": "one\ntwo",
+              "new_string": "1\n2\n3"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t10",
+            "name": "edit",
+            "input": {
+              "file_path": "bom.txt",
+              "old_string": "head",
+              "new_string": "top"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "edited"
+      }
+    ]
+  },
+  {
+    "name": "bash",
+    "prompt": "run",
+    "tools": [
+      "bash"
+    ],
+    "files": {
+      "here.txt": "x"
+    },
+    "options": {
+      "bash_env": {
+        "GREETING": "hi"
+      }
+    },
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "bash",
+            "input": {
+              "command": "echo out; echo err 1>&2; ls"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "bash",
+            "input": {
+              "command": "pwd; exit 3"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t3",
+            "name": "bash",
+            "input": {
+              "command": "echo \"[$GREETING][$ORACLE_API_KEY]\""
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t4",
+            "name": "bash",
+            "input": {
+              "command": "cd .."
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t5",
+            "name": "bash",
+            "input": {
+              "command": "printf '0123456789\\n%.0s' {1..5000}"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t6",
+            "name": "bash",
+            "input": {
+              "command": "echo started; sleep 5",
+              "timeout": 300
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t7",
+            "name": "bash",
+            "input": {
+              "command": "sleep 5",
+              "timeout": 300
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "t8",
+            "name": "bash",
+            "input": {
+              "command": "kill -9 $$"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "ran"
+      }
+    ]
+  },
+  {
+    "name": "a rate limit is asked again",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "HTTP 429: slow down"
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1
+    }
+  },
+  {
+    "name": "an error that may not pass is not asked again",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "HTTP 400: bad request"
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1
+    }
+  },
+  {
+    "name": "retries run out",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "HTTP 429: slow down"
+      },
+      {
+        "error": "HTTP 429: slow down"
+      },
+      {
+        "error": "HTTP 429: slow down"
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1,
+      "max_retries": 2
+    }
+  },
+  {
+    "name": "no retries when max_retries is 0",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "HTTP 503: down"
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "max_retries": 0
+    }
+  },
+  {
+    "name": "a network failure is asked again",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "HTTP request failed: %Req.TransportError{reason: :econnrefused}"
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1
+    }
+  },
+  {
+    "name": "an overloaded error is asked again",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": {
+          "kind": "overloaded",
+          "type": "overloaded_error",
+          "message": "Overloaded"
+        }
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1
+    }
+  },
+  {
+    "name": "an auth error is not asked again",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": {
+          "kind": "auth",
+          "type": "authentication_error",
+          "message": "invalid x-api-key"
+        }
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1
+    }
+  },
+  {
+    "name": "an error with a status says it",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": {
+          "kind": "invalid_request",
+          "status": 400,
+          "message": "messages: at least one message is required"
+        }
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1
+    }
+  },
+  {
+    "name": "a retry that would wait past the deadline is not made",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": {
+          "kind": "rate_limited",
+          "message": "slow",
+          "retry_after_ms": 5000
+        }
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1,
+      "timeout_ms": 6000
+    }
+  },
+  {
+    "name": "a malformed reply is asked again",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": {
+          "kind": "malformed_reply",
+          "message": "Claude Code returned tool_use without any tool calls"
+        }
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "options": {
+      "retry_backoff_ms": 1
+    }
+  },
+  {
+    "name": "a fallback answers when the provider fails",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "HTTP 503: down"
+      }
+    ],
+    "fallback_responses": [
+      [
+        {
+          "stop": "end_turn",
+          "content": "from the fallback"
+        }
+      ]
+    ],
+    "options": {
+      "max_retries": 0
+    }
+  },
+  {
+    "name": "the last fallback's error is the run's",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "HTTP 503: down"
+      }
+    ],
+    "fallback_responses": [
+      [
+        {
+          "error": "HTTP 400: also down"
+        }
+      ]
+    ],
+    "options": {
+      "max_retries": 0
+    }
+  },
+  {
+    "name": "cache tokens are counted",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "ok",
+        "usage": {
+          "cache_read_input_tokens": 100,
+          "cache_creation_input_tokens": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "a refusal says why",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "refusal",
+        "content": "no",
+        "stop_details": {
+          "type": "refusal",
+          "category": "cyber",
+          "explanation": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "the text streams a character at a time",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "Hi!"
+      }
+    ],
+    "options": {
+      "stream": true
+    }
+  },
+  {
+    "name": "a tool call does not stream, the answer after it does",
+    "prompt": "hi",
+    "responses": [
+      {
+        "stop": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "x"
+            }
+          }
+        ]
+      },
+      {
+        "stop": "end_turn",
+        "content": "done"
+      }
+    ],
+    "tools": [
+      "echo"
+    ],
+    "options": {
+      "stream": true
+    }
+  },
+  {
+    "name": "a long conversation is summarized",
+    "prompt": "now finish",
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "The summary."
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "start the task"
+      },
+      {
+        "role": "assistant",
+        "content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "role": "user",
+        "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      {
+        "role": "assistant",
+        "content": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      }
+    ],
+    "options": {
+      "max_tokens": 300
+    }
+  },
+  {
+    "name": "a summary that fails falls back to truncation",
+    "prompt": "now finish",
+    "responses": [
+      {
+        "error": "HTTP 400: no summary"
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "start the task"
+      },
+      {
+        "role": "assistant",
+        "content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "role": "user",
+        "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      {
+        "role": "assistant",
+        "content": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      }
+    ],
+    "options": {
+      "max_tokens": 300
+    }
+  },
+  {
+    "name": "old tool results are cleared before summarizing",
+    "prompt": "next",
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "go"
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "x"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "t1",
+            "content": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "echo",
+            "input": {
+              "text": "y"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "t2",
+            "content": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "ok"
+      }
+    ],
+    "tools": [
+      "echo"
+    ],
+    "options": {
+      "max_tokens": 400,
+      "compaction": {
+        "keep_recent_tool_results": 1
+      }
+    }
+  },
+  {
+    "name": "cleared tool results are not cleared again, and a summary follows",
+    "prompt": "next",
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "Summed up."
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "go"
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "x"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "t1",
+            "content": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t2",
+            "name": "echo",
+            "input": {
+              "text": "y"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "t2",
+            "content": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "ok"
+      }
+    ],
+    "tools": [
+      "echo"
+    ],
+    "options": {
+      "max_tokens": 80,
+      "compaction": {
+        "keep_recent_tool_results": 1
+      }
+    }
+  },
+  {
+    "name": "a prompt too long is compacted and asked again",
+    "prompt": "now finish",
+    "responses": [
+      {
+        "error": "prompt is too long: 250000 tokens > 200000 maximum"
+      },
+      {
+        "stop": "end_turn",
+        "content": "The summary."
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "start the task"
+      },
+      {
+        "role": "assistant",
+        "content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "role": "user",
+        "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      }
+    ],
+    "options": {
+      "compaction": {
+        "keep_recent_tokens": 1
+      }
+    }
+  },
+  {
+    "name": "a prompt too long that compaction cannot shrink fails",
+    "prompt": "hi",
+    "responses": [
+      {
+        "error": "prompt is too long: 250000 tokens > 200000 maximum"
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ]
+  },
+  {
+    "name": "with compaction off a prompt too long fails",
+    "prompt": "now finish",
+    "responses": [
+      {
+        "error": "prompt is too long: 250000 tokens > 200000 maximum"
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "start the task"
+      },
+      {
+        "role": "assistant",
+        "content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "role": "user",
+        "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      {
+        "role": "assistant",
+        "content": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      }
+    ],
+    "options": {
+      "compaction": false
+    }
+  },
+  {
+    "name": "compaction removes thinking it keeps",
+    "prompt": "now finish",
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "The summary."
+      },
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "start"
+      },
+      {
+        "role": "assistant",
+        "content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "role": "user",
+        "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "think",
+            "signature": "sig"
+          },
+          {
+            "type": "text",
+            "text": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+          }
+        ]
+      }
+    ],
+    "options": {
+      "max_tokens": 300
+    }
+  },
+  {
+    "name": "a result too big for the window is shortened",
+    "prompt": null,
+    "responses": [
+      {
+        "stop": "end_turn",
+        "content": "ok"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "go"
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "echo",
+            "input": {
+              "text": "x"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "t1",
+            "content": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+          }
+        ]
+      }
+    ],
+    "tools": [
+      "echo"
+    ],
+    "options": {
+      "max_tokens": 2000,
+      "compaction": {
+        "clear_tool_results": false
+      }
+    }
+  }
+]
