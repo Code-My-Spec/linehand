@@ -67,7 +67,7 @@ Other flags:
 
 ## As a library
 
-The crate is also a library: `linehand::run` is the loop, `linehand::tools` holds the four tools, and `Anthropic` and `ClaudeCode` are the providers. The API is not stable yet.
+The crate is also a library: `linehand::run` is the loop, `linehand::tools` holds the four tools, and `Anthropic` and `ClaudeCode` are the providers. `linehand::step::step` is the `linehand step` command as a function, for a program that links the crate. The API is not stable yet.
 
 ## Tests
 

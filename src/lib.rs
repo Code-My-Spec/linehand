@@ -20,6 +20,7 @@ pub mod error;
 pub mod mcp;
 pub mod models;
 pub mod stream_json;
+pub mod step;
 pub mod tools;
 pub mod transcript;
 
