@@ -617,10 +617,10 @@ impl ClaudeCode {
         let (stop_reason, reply) = match (said["stop_reason"].as_str(), calls.is_empty(), text.trim().is_empty()) {
             // A tool_use naming no tool, with text, ends the turn on the text: it has already streamed.
             (Some("end_turn"), true, _) | (Some("tool_use"), true, false) => ("end_turn", Message::assistant(&unescaped(text))),
-            (Some("end_turn"), false, _) => return bad("Claude Code returned tool_calls for an end_turn response".into()),
             // With nothing to show it is a malformed reply, which the loop asks for again.
             (Some("tool_use"), true, true) => return Err(Error::new(Kind::MalformedReply, "Claude Code returned tool_use without any tool calls")),
-            (Some("tool_use"), false, _) => {
+            // An end_turn naming a tool means the call. Seen live: the tool that ends an agent's step was called so, and its verdict lost.
+            (Some("tool_use" | "end_turn"), false, _) => {
                 let text = unescaped(text);
                 let mut blocks = if text.trim().is_empty() { vec![] } else { vec![json!({"type": "text", "text": text.trim()})] };
                 for (i, call) in calls.iter().enumerate() {

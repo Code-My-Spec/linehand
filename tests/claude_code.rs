@@ -181,11 +181,12 @@ fn a_call_without_an_id_is_numbered_and_a_bad_call_fails_saying_why() {
 }
 
 #[test]
-fn tool_calls_on_an_end_turn_answer_are_refused() {
-    let answer = envelope(json!({"stop_reason": "end_turn", "text": "oops", "tool_calls": [{"call_id": "call_1", "name": "bad", "arguments": {}}]}), "s");
-    let mut fake = Fake::new("end-with-calls", &[answer], "");
-    let why = said(&mut fake, &[Message::user("Hi")], &[]).unwrap_err();
-    assert!(why.contains("tool_calls"), "{why}");
+fn tool_calls_on_an_end_turn_answer_are_run() {
+    let answer = envelope(json!({"stop_reason": "end_turn", "text": "", "tool_calls": [{"call_id": "call_1", "name": "verdict", "arguments": {"verdict": "done"}}]}), "s");
+    let mut fake = Fake::new("end-turn-calls", &[answer], "");
+    let response = said(&mut fake, &[Message::user("go")], &[]).unwrap();
+    assert_eq!(response.stop_reason, "tool_use");
+    assert_eq!(reply(&response), &Message::assistant_blocks(vec![json!({"type": "tool_use", "id": "call_1", "name": "verdict", "input": {"verdict": "done"}})]));
 }
 
 #[test]
