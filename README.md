@@ -6,6 +6,8 @@ linehand is an agent loop in Rust: it sends a conversation to a model, runs the 
 
 This is early. It has no release and is not on crates.io, so you build it from source.
 
+linehand is the agent runner in the CodeMySpec software factory. For how the parts fit together, read [how to build a software factory](https://codemyspec.com/blog/how-to-build-a-software-factory).
+
 ## Install
 
 You need [Rust](https://rustup.rs).
